@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Админ — ХАР АЛТ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#0A0713; --void-soft:#120B1F; --surface:#1B1030; --surface-2:#241640;
+    --line: rgba(237,233,245,0.10); --text:#EDE9F5; --text-dim:#A79CC2;
+    --violet:#7C3AED; --violet-bright:#9D5CFF; --glow:#C084FC; --radius:20px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--void); color:var(--text); font-family:'Inter', sans-serif; line-height:1.6; min-height:100vh;}
+  h1,h2,h3{font-family:'Unbounded', sans-serif; line-height:1.2; letter-spacing:-0.01em;}
+  a{color:inherit; text-decoration:none;}
+  button{font-family:'Inter', sans-serif; cursor:pointer; border:none;}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 24px;}
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible{outline:2px solid var(--glow); outline-offset:3px; border-radius:6px;}
+
+  .void-bg{position:fixed; inset:0; z-index:-1; overflow:hidden; background: radial-gradient(ellipse 60% 40% at 50% -10%, rgba(124,58,237,0.35), transparent 60%), var(--void);}
+
+  header{position:sticky; top:0; z-index:50; background:rgba(10,7,19,0.75); backdrop-filter:blur(12px); border-bottom:1px solid var(--line);}
+  .nav{display:flex; align-items:center; justify-content:space-between; padding:16px 24px; max-width:1120px; margin:0 auto;}
+  .logo{font-family:'Unbounded'; font-weight:800; font-size:1.1rem; display:flex; align-items:center; gap:10px;}
+  .logo .dot{width:9px; height:9px; border-radius:50%; background:var(--violet-bright); box-shadow:0 0 12px var(--violet-bright);}
+  .logo .tag{font-family:'Inter'; font-weight:700; font-size:0.72rem; color:var(--glow); background:var(--surface-2); padding:3px 10px; border-radius:999px; margin-left:4px;}
+
+  .btn{display:inline-flex; align-items:center; gap:9px; padding:14px 26px; border-radius:999px; font-weight:700; font-size:0.92rem; transition:transform .15s ease;}
+  .btn:hover{transform:translateY(-2px);}
+  .btn-primary{background:linear-gradient(135deg, var(--violet-bright), var(--violet)); color:#fff;}
+  .btn-secondary{background:var(--surface-2); border:1px solid var(--line); color:var(--text);}
+  .btn-secondary:hover{border-color:var(--violet-bright);}
+
+  .gate{min-height:80vh; display:flex; align-items:center; justify-content:center; padding:24px;}
+  .gate-card{background:var(--surface); border:1px solid var(--line); border-radius:24px; padding:40px; max-width:380px; width:100%; text-align:center;}
+  .gate-card .ic{width:52px; height:52px; border-radius:14px; margin:0 auto 18px; background:var(--surface-2); display:flex; align-items:center; justify-content:center;}
+  .gate-card h2{font-size:1.2rem; margin-bottom:8px;}
+  .gate-card p{color:var(--text-dim); font-size:0.86rem; margin-bottom:22px;}
+  .gate-card .field{text-align:left;}
+  .gate-error{color:#F2897B; font-size:0.82rem; margin-top:10px; display:none;}
+
+  .field{margin-bottom:16px;}
+  .field label{display:block; font-size:0.82rem; font-weight:600; color:var(--text-dim); margin-bottom:7px;}
+  .field input, .field select{width:100%; padding:12px 14px; border-radius:12px; background:var(--void-soft); border:1px solid var(--line); color:var(--text); font-size:0.92rem; font-family:'Inter';}
+  .field input:focus, .field select:focus{border-color:var(--violet-bright);}
+
+  .admin-shell{padding:40px 0 80px; display:none;}
+  .admin-shell.open{display:block;}
+  .admin-head{display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:32px; flex-wrap:wrap; gap:16px;}
+  .admin-head h1{font-size:1.6rem;}
+  .admin-head .sub{color:var(--text-dim); font-size:0.88rem; margin-top:4px;}
+  .logout-btn{background:var(--surface-2); border:1px solid var(--line); color:var(--text-dim); padding:9px 16px; border-radius:999px; font-size:0.82rem; font-weight:600;}
+  .logout-btn:hover{color:var(--text); border-color:var(--violet-bright);}
+
+  .stat-row{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:32px;}
+  .stat-card{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:20px;}
+  .stat-card .n{font-family:'Unbounded'; font-size:1.5rem; font-weight:700; color:var(--glow);}
+  .stat-card .l{font-size:0.78rem; color:var(--text-dim); margin-top:6px; font-weight:600;}
+
+  .panel{background:var(--surface); border:1px solid var(--line); border-radius:20px; padding:24px; margin-bottom:24px;}
+  .panel h3{font-size:1rem; margin-bottom:18px;}
+
+  .loc-bar-row{display:flex; align-items:center; gap:12px; margin-bottom:12px; font-size:0.85rem;}
+  .loc-bar-row .loc-name{width:120px; flex-shrink:0; color:var(--text-dim);}
+  .loc-bar-track{flex:1; height:8px; background:var(--void-soft); border-radius:99px; overflow:hidden;}
+  .loc-bar-fill{height:100%; background:linear-gradient(90deg, var(--violet), var(--glow)); border-radius:99px;}
+  .loc-bar-row .loc-count{width:26px; text-align:right; font-weight:700; flex-shrink:0;}
+
+  table{width:100%; border-collapse:collapse; font-size:0.85rem;}
+  th{text-align:left; color:var(--text-dim); font-weight:600; font-size:0.76rem; text-transform:uppercase; letter-spacing:0.04em; padding:10px 12px; border-bottom:1px solid var(--line);}
+  td{padding:13px 12px; border-bottom:1px solid var(--line);}
+  tr:last-child td{border-bottom:none;}
+  .tag{background:var(--surface-2); color:var(--glow); padding:3px 10px; border-radius:999px; font-size:0.76rem; font-weight:700;}
+  .empty-state{text-align:center; padding:50px 20px; color:var(--text-dim);}
+
+  .pm-row{display:flex; align-items:center; gap:14px; background:var(--void-soft); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:10px;}
+  .pm-row .pm-name{font-weight:700; font-size:0.9rem;}
+  .pm-row .pm-price{color:var(--glow); font-family:'Unbounded'; font-size:0.85rem; margin-top:2px;}
+  .pm-row .pm-actions{margin-left:auto; display:flex; gap:8px; flex-shrink:0;}
+  .pm-btn{background:var(--surface-2); border:1px solid var(--line); color:var(--text-dim); padding:7px 12px; border-radius:999px; font-size:0.78rem; font-weight:700;}
+  .pm-btn:hover{color:var(--text); border-color:var(--violet-bright);}
+  .pm-btn.danger:hover{color:#F2897B; border-color:#F2897B;}
+  .form-actions{display:flex; gap:10px; margin-top:4px;}
+
+  .refresh-btn{background:var(--surface-2); border:1px solid var(--line); color:var(--text-dim); padding:8px 14px; border-radius:999px; font-size:0.8rem; font-weight:700; display:inline-flex; align-items:center; gap:6px;}
+  .refresh-btn:hover{color:var(--text); border-color:var(--violet-bright);}
+
+  footer{border-top:1px solid var(--line); padding:30px 0; text-align:center; color:var(--text-dim); font-size:0.82rem;}
+
+  @media (max-width:900px){ .stat-row{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:560px){ table{font-size:0.78rem;} th,td{padding:9px 8px;} }
+</style>
+</head>
+<body>
+<div class="void-bg"></div>
+
+<header>
+  <div class="nav">
+    <div class="logo"><span class="dot"></span>ХАР АЛТ<span class="tag">АДМИН</span></div>
+  </div>
+</header>
+
+<div class="gate" id="admin-gate">
+  <div class="gate-card">
+    <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2 4 6v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V6l-8-4Z" stroke="#C084FC" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+    <h2>Хувийн хэсэг</h2>
+    <p>Зөвхөн та үзэх боломжтой захиалгын самбар</p>
+    <div class="field">
+      <label for="passcode">Нэвтрэх код</label>
+      <input id="passcode" type="password" placeholder="••••••">
+    </div>
+    <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="checkPasscode()">Нэвтрэх</button>
+    <p class="gate-error" id="gate-error">Код буруу байна</p>
+  </div>
+</div>
+
+<main class="admin-shell wrap" id="admin-shell">
+  <div class="admin-head">
+    <div>
+      <h1>Захиалгын самбар</h1>
+      <div class="sub">Хэн, хаанаас худалдан авч байгааг эндээс хар</div>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button class="refresh-btn" onclick="refreshAll()">↻ Шинэчлэх</button>
+      <button class="logout-btn" onclick="logoutAdmin()">Гарах</button>
+    </div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-card"><div class="n" id="stat-total">0</div><div class="l">НИЙТ ЗАХИАЛГА</div></div>
+    <div class="stat-card"><div class="n" id="stat-revenue">0₮</div><div class="l">НИЙТ ДҮН</div></div>
+    <div class="stat-card"><div class="n" id="stat-today">0</div><div class="l">ӨНӨӨДӨР</div></div>
+    <div class="stat-card"><div class="n" id="stat-toploc">—</div><div class="l">ИХ ЗАХИАЛГАТАЙ БАЙРШИЛ</div></div>
+  </div>
+
+  <div class="panel">
+    <h3>Бүтээгдэхүүн удирдах</h3>
+    <form id="product-form" onsubmit="saveProduct(event)">
+      <input type="hidden" id="pf-editing-id" value="">
+      <div class="field">
+        <label for="pf-name">Нэр</label>
+        <input id="pf-name" type="text" required placeholder="Жишээ: Занга гинж — Void">
+      </div>
+      <div class="field">
+        <label for="pf-price">Үнэ (₮)</label>
+        <input id="pf-price" type="number" min="0" step="1000" required placeholder="89000">
+      </div>
+      <div class="field">
+        <label for="pf-icon">Дүрс</label>
+        <select id="pf-icon">
+          <option value="chain">Гинж</option>
+          <option value="shades">Нүдний шил</option>
+          <option value="bag">Цүнх</option>
+          <option value="bracelet">Бугуйвч</option>
+          <option value="watch">Цаг</option>
+          <option value="ring">Бөгж</option>
+        </select>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" id="pf-cancel-btn" style="display:none;" onclick="cancelEditProduct()">Цуцлах</button>
+        <button type="submit" class="btn btn-primary" id="pf-submit-btn">Бүтээгдэхүүн нэмэх</button>
+      </div>
+    </form>
+    <div id="product-manager-list" style="margin-top:20px;"></div>
+  </div>
+
+  <div class="panel">
+    <h3>Байршлаар</h3>
+    <div id="location-breakdown"></div>
+  </div>
+
+  <div class="panel">
+    <h3>Сүүлийн захиалгууд</h3>
+    <div style="overflow-x:auto;">
+      <table id="orders-table">
+        <thead><tr><th>Огноо</th><th>Нэр</th><th>Утас</th><th>Бүтээгдэхүүн</th><th>Байршил</th></tr></thead>
+        <tbody id="orders-tbody"></tbody>
+      </table>
+    </div>
+    <div class="empty-state" id="orders-empty" style="display:none;">
+      <p>Захиалга одоогоор алга. Дэлгүүрээс захиалга өгөхөд энд гарч ирнэ.</p>
+    </div>
+  </div>
+</main>
+
+<footer><div class="wrap">ХАР АЛТ © 2026 · Улаанбаатар, Монгол</div></footer>
+
+<script>
+  // ⚠️ Replace this with your deployed Google Apps Script Web App URL (ends in /exec) — same one as index.html
+  const API_URL = 'PASTE_YOUR_WEB_APP_URL_HERE';
+
+  // ⚠️ Change this to your own private code before publishing
+  const PASSCODE = 'haralt2026';
+
+  const ICONS = {
+    chain: '<svg viewBox="0 0 24 24" fill="none"><circle cx="8" cy="8" r="4" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="16" r="4" stroke="currentColor" stroke-width="1.6"/></svg>',
+    shades: '<svg viewBox="0 0 24 24" fill="none"><path d="M2 8h4l2 3h8l2-3h4M6 11a3 3 0 106 0M12 11a3 3 0 106 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    bag: '<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 8V6a4 4 0 018 0v2" stroke="currentColor" stroke-width="1.6"/></svg>',
+    bracelet: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg>',
+    watch: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="6" stroke="currentColor" stroke-width="1.6"/><path d="M12 9v3l2 1.5M9 4h6M9 20h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    ring: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="14" r="6" stroke="currentColor" stroke-width="1.6"/><path d="M9 8l3-4 3 4" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+  };
+
+  let PRODUCTS = [];
+  let ORDERS = [];
+
+  function checkPasscode(){
+    const val = document.getElementById('passcode').value;
+    if(val === PASSCODE){
+      document.getElementById('admin-gate').style.display = 'none';
+      document.getElementById('admin-shell').classList.add('open');
+      refreshAll();
+    } else {
+      document.getElementById('gate-error').style.display = 'block';
+    }
+  }
+  function logoutAdmin(){
+    document.getElementById('passcode').value = '';
+    document.getElementById('admin-shell').classList.remove('open');
+    document.getElementById('admin-gate').style.display = 'flex';
+  }
+
+  async function refreshAll(){
+    await Promise.all([loadOrders(), loadProducts()]);
+  }
+
+  async function loadOrders(){
+    try{
+      const res = await fetch(API_URL + '?action=orders');
+      const data = await res.json();
+      ORDERS = Array.isArray(data) ? data : [];
+    }catch(err){
+      console.error('Failed to load orders', err);
+      ORDERS = [];
+    }
+    ORDERS.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+    renderOrders();
+  }
+
+  async function loadProducts(){
+    try{
+      const res = await fetch(API_URL + '?action=products');
+      const data = await res.json();
+      PRODUCTS = Array.isArray(data) ? data : [];
+    }catch(err){
+      console.error('Failed to load products', err);
+      PRODUCTS = [];
+    }
+    renderProductManager();
+  }
+
+  function renderOrders(){
+    document.getElementById('stat-total').textContent = ORDERS.length;
+    const revenue = ORDERS.reduce((sum,o) => sum + (Number(o.price)||0), 0);
+    document.getElementById('stat-revenue').textContent = revenue.toLocaleString() + '₮';
+    const todayStr = new Date().toDateString();
+    const todayCount = ORDERS.filter(o => new Date(o.createdAt).toDateString() === todayStr).length;
+    document.getElementById('stat-today').textContent = todayCount;
+
+    const locCounts = {};
+    ORDERS.forEach(o => { locCounts[o.location] = (locCounts[o.location]||0) + 1; });
+    const locEntries = Object.entries(locCounts).sort((a,b) => b[1]-a[1]);
+    document.getElementById('stat-toploc').textContent = locEntries.length ? locEntries[0][0] : '—';
+
+    const maxCount = locEntries.length ? locEntries[0][1] : 1;
+    document.getElementById('location-breakdown').innerHTML = locEntries.length ? locEntries.map(([loc,count]) => `
+      <div class="loc-bar-row">
+        <div class="loc-name">${loc}</div>
+        <div class="loc-bar-track"><div class="loc-bar-fill" style="width:${(count/maxCount*100).toFixed(0)}%"></div></div>
+        <div class="loc-count">${count}</div>
+      </div>
+    `).join('') : '<p style="color:var(--text-dim); font-size:0.88rem;">Байршлын мэдээлэл алга байна.</p>';
+
+    const tbody = document.getElementById('orders-tbody');
+    if(ORDERS.length === 0){
+      document.getElementById('orders-table').style.display = 'none';
+      document.getElementById('orders-empty').style.display = 'block';
+    } else {
+      document.getElementById('orders-table').style.display = 'table';
+      document.getElementById('orders-empty').style.display = 'none';
+      tbody.innerHTML = ORDERS.map(o => `
+        <tr>
+          <td>${new Date(o.createdAt).toLocaleDateString('mn-MN')}</td>
+          <td>${o.name}</td>
+          <td>${o.phone}</td>
+          <td>${o.product}</td>
+          <td><span class="tag">${o.location}</span></td>
+        </tr>
+      `).join('');
+    }
+  }
+
+  function renderProductManager(){
+    const el = document.getElementById('product-manager-list');
+    if(PRODUCTS.length === 0){
+      el.innerHTML = '<p style="color:var(--text-dim); font-size:0.85rem;">Бүтээгдэхүүн алга байна. Дээрх маягтаар нэмнэ үү.</p>';
+      return;
+    }
+    el.innerHTML = PRODUCTS.map(p => `
+      <div class="pm-row">
+        <div>
+          <div class="pm-name">${p.name}</div>
+          <div class="pm-price">${Number(p.price).toLocaleString()}₮</div>
+        </div>
+        <div class="pm-actions">
+          <button type="button" class="pm-btn" onclick="editProduct('${p.id}')">Засах</button>
+          <button type="button" class="pm-btn danger" onclick="deleteProduct('${p.id}')">Устгах</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function saveProduct(e){
+    e.preventDefault();
+    const editingId = document.getElementById('pf-editing-id').value;
+    const name = document.getElementById('pf-name').value.trim();
+    const price = Number(document.getElementById('pf-price').value);
+    const icon = document.getElementById('pf-icon').value;
+    if(!name || !price) return;
+
+    const payload = editingId
+      ? { action: 'updateProduct', id: editingId, name, price, icon }
+      : { action: 'addProduct', id: 'p_' + Date.now(), name, price, icon, createdAt: new Date().toISOString() };
+
+    try{
+      await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+    }catch(err){
+      console.error('Save product failed', err);
+    }
+    cancelEditProduct();
+    await loadProducts();
+  }
+
+  function editProduct(id){
+    const p = PRODUCTS.find(p => p.id === id);
+    if(!p) return;
+    document.getElementById('pf-editing-id').value = p.id;
+    document.getElementById('pf-name').value = p.name;
+    document.getElementById('pf-price').value = p.price;
+    document.getElementById('pf-icon').value = p.icon;
+    document.getElementById('pf-submit-btn').textContent = 'Шинэчлэх';
+    document.getElementById('pf-cancel-btn').style.display = 'inline-flex';
+  }
+
+  function cancelEditProduct(){
+    document.getElementById('product-form').reset();
+    document.getElementById('pf-editing-id').value = '';
+    document.getElementById('pf-submit-btn').textContent = 'Бүтээгдэхүүн нэмэх';
+    document.getElementById('pf-cancel-btn').style.display = 'none';
+  }
+
+  async function deleteProduct(id){
+    if(!confirm('Энэ бүтээгдэхүүнийг устгах уу?')) return;
+    try{
+      await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'deleteProduct', id })
+      });
+    }catch(err){
+      console.error('Delete product failed', err);
+    }
+    await loadProducts();
+  }
+</script>
+</body>
+</html>

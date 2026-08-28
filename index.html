@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ХАР АЛТ — Black Gold</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#0A0713;
+    --void-soft:#120B1F;
+    --surface:#1B1030;
+    --surface-2:#241640;
+    --line: rgba(237,233,245,0.10);
+    --text:#EDE9F5;
+    --text-dim:#A79CC2;
+    --violet:#7C3AED;
+    --violet-bright:#9D5CFF;
+    --glow:#C084FC;
+    --radius:20px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--void); color:var(--text); font-family:'Inter', sans-serif; line-height:1.6; min-height:100vh;}
+  h1,h2,h3{font-family:'Unbounded', sans-serif; line-height:1.2; letter-spacing:-0.01em;}
+  a{color:inherit; text-decoration:none;}
+  button{font-family:'Inter', sans-serif; cursor:pointer; border:none;}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 24px;}
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible{outline:2px solid var(--glow); outline-offset:3px; border-radius:6px;}
+
+  .void-bg{
+    position:fixed; inset:0; z-index:-1; overflow:hidden;
+    background:
+      radial-gradient(ellipse 60% 40% at 50% -10%, rgba(124,58,237,0.35), transparent 60%),
+      radial-gradient(ellipse 40% 30% at 90% 20%, rgba(157,92,255,0.14), transparent 60%),
+      var(--void);
+  }
+  .void-bg .grain{position:absolute; inset:0; background-image: radial-gradient(rgba(237,233,245,0.4) 0.6px, transparent 0.6px); background-size:26px 26px; opacity:0.06;}
+
+  header{position:sticky; top:0; z-index:50; background:rgba(10,7,19,0.75); backdrop-filter:blur(12px); border-bottom:1px solid var(--line);}
+  .nav{display:flex; align-items:center; justify-content:space-between; padding:16px 24px; max-width:1120px; margin:0 auto;}
+  .logo{font-family:'Unbounded'; font-weight:800; font-size:1.1rem; letter-spacing:0.02em; display:flex; align-items:center; gap:10px;}
+  .logo .dot{width:9px; height:9px; border-radius:50%; background:var(--violet-bright); box-shadow:0 0 12px var(--violet-bright);}
+  .cart-btn{background:var(--surface-2); border:1px solid var(--line); padding:9px 16px; border-radius:999px; font-size:0.85rem; font-weight:700; display:flex; align-items:center; gap:8px;}
+
+  .hero{padding:90px 0 70px; text-align:center; position:relative;}
+  .hero .eyebrow{display:inline-flex; align-items:center; gap:8px; font-size:0.78rem; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--glow); margin-bottom:22px;}
+  .hero h1{font-size:clamp(2.4rem,6vw,4.2rem); font-weight:800; background:linear-gradient(160deg, #fff, var(--glow) 120%); -webkit-background-clip:text; background-clip:text; color:transparent; margin-bottom:20px;}
+  .hero p{color:var(--text-dim); max-width:50ch; margin:0 auto 34px; font-size:1.05rem;}
+  .void-orb{
+    width:220px; height:220px; margin:0 auto 40px; position:relative; border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, rgba(157,92,255,0.5), rgba(124,58,237,0.15) 45%, transparent 70%);
+    box-shadow: 0 0 90px 10px rgba(124,58,237,0.35), inset 0 0 60px rgba(0,0,0,0.6);
+    animation: pulse 6s ease-in-out infinite;
+  }
+  .void-orb::before{content:''; position:absolute; inset:14%; border-radius:50%; background: radial-gradient(circle at 40% 35%, #1B1030, #05030A 70%); box-shadow: inset 0 0 30px rgba(157,92,255,0.4);}
+  @keyframes pulse{0%,100%{transform:scale(1);} 50%{transform:scale(1.04);}}
+  @media (prefers-reduced-motion: reduce){ .void-orb{animation:none;} }
+
+  .btn{display:inline-flex; align-items:center; gap:9px; padding:14px 28px; border-radius:999px; font-weight:700; font-size:0.95rem; transition:transform .15s ease, box-shadow .15s ease;}
+  .btn:hover{transform:translateY(-2px);}
+  .btn-primary{background:linear-gradient(135deg, var(--violet-bright), var(--violet)); color:#fff; box-shadow:0 10px 30px -10px rgba(124,58,237,0.7);}
+  .btn-secondary{background:var(--surface-2); border:1px solid var(--line); color:var(--text);}
+  .btn-secondary:hover{border-color:var(--violet-bright);}
+
+  .shop-section{padding:50px 0 100px;}
+  .section-head{text-align:center; max-width:60ch; margin:0 auto 46px;}
+  .section-head .eyebrow{color:var(--glow); font-size:0.78rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; margin-bottom:12px; display:block;}
+  .section-head h2{font-size:clamp(1.6rem,3vw,2.1rem);}
+
+  .grid{display:grid; grid-template-columns:repeat(4,1fr); gap:22px;}
+  .product-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:20px; transition:border-color .15s ease, transform .15s ease;}
+  .product-card:hover{border-color:rgba(157,92,255,0.5); transform:translateY(-4px);}
+  .product-visual{aspect-ratio:1; border-radius:14px; margin-bottom:16px; background: radial-gradient(circle at 30% 20%, rgba(157,92,255,0.35), var(--surface-2) 70%); display:flex; align-items:center; justify-content:center; border:1px solid var(--line);}
+  .product-visual svg{width:46%; height:46%; color:var(--glow); opacity:0.9;}
+  .product-card h3{font-size:0.98rem; font-weight:700; margin-bottom:6px;}
+  .product-card .price{color:var(--glow); font-weight:700; font-family:'Unbounded'; font-size:0.95rem; margin-bottom:14px;}
+  .product-card .btn{width:100%; justify-content:center; padding:11px; font-size:0.85rem;}
+
+  .modal-overlay{position:fixed; inset:0; background:rgba(5,3,10,0.75); backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center; z-index:100; padding:20px;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:var(--surface); border:1px solid var(--line); border-radius:24px; padding:32px; max-width:440px; width:100%; max-height:88vh; overflow-y:auto; position:relative;}
+  .modal h3{font-size:1.2rem; margin-bottom:6px;}
+  .modal .sub{color:var(--text-dim); font-size:0.88rem; margin-bottom:22px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block; font-size:0.82rem; font-weight:600; color:var(--text-dim); margin-bottom:7px;}
+  .field input, .field select{width:100%; padding:12px 14px; border-radius:12px; background:var(--void-soft); border:1px solid var(--line); color:var(--text); font-size:0.92rem; font-family:'Inter';}
+  .field input:focus, .field select:focus{border-color:var(--violet-bright);}
+  .modal-actions{display:flex; gap:10px; margin-top:22px;}
+  .modal-actions .btn{flex:1; justify-content:center;}
+  .close-x{position:absolute; top:20px; right:20px; background:none; color:var(--text-dim); font-size:1.3rem; line-height:1;}
+  .confirm-box{text-align:center; padding:10px 0;}
+  .confirm-box .ic{width:56px; height:56px; border-radius:50%; margin:0 auto 18px; background:rgba(157,92,255,0.15); display:flex; align-items:center; justify-content:center;}
+  .confirm-box p{color:var(--text-dim); font-size:0.92rem; margin-bottom:24px;}
+  .spinner{width:16px; height:16px; border:2px solid rgba(255,255,255,0.4); border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite; display:inline-block;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .empty-note{text-align:center; color:var(--text-dim); grid-column:1/-1; padding:30px;}
+
+  footer{border-top:1px solid var(--line); padding:30px 0; text-align:center; color:var(--text-dim); font-size:0.82rem;}
+
+  @media (max-width:900px){ .grid{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:560px){ .grid{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<div class="void-bg"><div class="grain"></div></div>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="#"><span class="dot"></span>ХАР АЛТ</a>
+    <div class="cart-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6h15l-1.5 9h-12L6 6ZM6 6L5 3H2M9 20a1 1 0 100-2 1 1 0 000 2ZM18 20a1 1 0 100-2 1 1 0 000 2Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Захиалах
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">✦ Хязгаарлагдмал цуглуулга</div>
+      <div class="void-orb"></div>
+      <h1>Харанхуйгаас төрсөн загвар</h1>
+      <p>ХАР АЛТ — өдөр тутмын хэрэглээнд зориулсан хатуу, даруухан гоёл чимэглэлийн шинэ цуглуулга. Хар ба ягаан өнгийн эвлүүлэг, цөөн тооны загвар.</p>
+      <a class="btn btn-primary" href="#products">Цуглуулгыг үзэх</a>
+    </div>
+  </section>
+
+  <section class="shop-section" id="products">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Цуглуулга</span>
+        <h2>Одоогийн загварууд</h2>
+      </div>
+      <div class="grid" id="product-grid">
+        <div class="empty-note">Ачааллаж байна...</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <button class="close-x" onclick="closeModal()">✕</button>
+    <div id="modal-form-state">
+      <h3>Захиалга баталгаажуулах</h3>
+      <p class="sub" id="modal-product-name"></p>
+      <form id="order-form" onsubmit="submitOrder(event)">
+        <div class="field">
+          <label for="f-name">Нэр</label>
+          <input id="f-name" type="text" required placeholder="Таны нэр">
+        </div>
+        <div class="field">
+          <label for="f-phone">Утасны дугаар</label>
+          <input id="f-phone" type="tel" required placeholder="99XXXXXX">
+        </div>
+        <div class="field">
+          <label for="f-location">Байршил</label>
+          <select id="f-location" required>
+            <option value="">Сонгох...</option>
+            <optgroup label="Улаанбаатар">
+              <option>Баянзүрх дүүрэг</option>
+              <option>Сүхбаатар дүүрэг</option>
+              <option>Чингэлтэй дүүрэг</option>
+              <option>Хан-Уул дүүрэг</option>
+              <option>Баянгол дүүрэг</option>
+              <option>Сонгинохайрхан дүүрэг</option>
+              <option>Налайх дүүрэг</option>
+            </optgroup>
+            <optgroup label="Орон нутаг">
+              <option>Дархан-Уул</option>
+              <option>Орхон</option>
+              <option>Бусад аймаг</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal()">Цуцлах</button>
+          <button type="submit" class="btn btn-primary" id="order-submit-btn">Захиалга өгөх</button>
+        </div>
+      </form>
+    </div>
+    <div id="modal-confirm-state" style="display:none;">
+      <div class="confirm-box">
+        <div class="ic">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#C084FC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h3>Захиалга хүлээн авлаа</h3>
+        <p>Баталгаажуулахын тулд Messenger эсвэл Instagram-аар бидэнтэй холбогдоно уу. Урьдчилгаа төлбөрийн дэлгэрэнгүйг тэнд хүргэнэ.</p>
+        <div class="modal-actions">
+          <a class="btn btn-primary" style="flex:1; justify-content:center;" href="https://m.me/yourpage" target="_blank" rel="noopener">Messenger</a>
+          <a class="btn btn-secondary" style="flex:1; justify-content:center;" href="https://instagram.com/yourpage" target="_blank" rel="noopener">Instagram</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer><div class="wrap">ХАР АЛТ © 2026 · Улаанбаатар, Монгол</div></footer>
+
+<script>
+  // ⚠️ Replace this with your deployed Google Apps Script Web App URL (ends in /exec)
+  const API_URL = 'PASTE_YOUR_WEB_APP_URL_HERE';
+
+  const ICONS = {
+    chain: '<svg viewBox="0 0 24 24" fill="none"><circle cx="8" cy="8" r="4" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="16" r="4" stroke="currentColor" stroke-width="1.6"/></svg>',
+    shades: '<svg viewBox="0 0 24 24" fill="none"><path d="M2 8h4l2 3h8l2-3h4M6 11a3 3 0 106 0M12 11a3 3 0 106 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    bag: '<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 8V6a4 4 0 018 0v2" stroke="currentColor" stroke-width="1.6"/></svg>',
+    bracelet: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg>',
+    watch: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="6" stroke="currentColor" stroke-width="1.6"/><path d="M12 9v3l2 1.5M9 4h6M9 20h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    ring: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="14" r="6" stroke="currentColor" stroke-width="1.6"/><path d="M9 8l3-4 3 4" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+  };
+
+  let PRODUCTS = [];
+  let currentProduct = null;
+
+  function renderProducts(){
+    const grid = document.getElementById('product-grid');
+    if(PRODUCTS.length === 0){
+      grid.innerHTML = '<div class="empty-note">Одоогоор бүтээгдэхүүн алга байна.</div>';
+      return;
+    }
+    grid.innerHTML = PRODUCTS.map(p => `
+      <div class="product-card">
+        <div class="product-visual">${ICONS[p.icon] || ICONS.chain}</div>
+        <h3>${p.name}</h3>
+        <div class="price">${Number(p.price).toLocaleString()}₮</div>
+        <button class="btn btn-primary" onclick="openModal('${p.id}')">Захиалах</button>
+      </div>
+    `).join('');
+  }
+
+  async function loadProducts(){
+    try{
+      const res = await fetch(API_URL + '?action=products');
+      const data = await res.json();
+      PRODUCTS = Array.isArray(data) ? data : [];
+    }catch(err){
+      console.error('Failed to load products', err);
+      document.getElementById('product-grid').innerHTML = '<div class="empty-note">Ачаалахад алдаа гарлаа. API_URL зөв эсэхийг шалгана уу.</div>';
+      return;
+    }
+    renderProducts();
+  }
+
+  function openModal(productId){
+    currentProduct = PRODUCTS.find(p => p.id === productId);
+    document.getElementById('modal-product-name').textContent = currentProduct.name + ' — ' + Number(currentProduct.price).toLocaleString() + '₮';
+    document.getElementById('modal-form-state').style.display = 'block';
+    document.getElementById('modal-confirm-state').style.display = 'none';
+    document.getElementById('order-form').reset();
+    document.getElementById('modal-overlay').classList.add('open');
+  }
+  function closeModal(){
+    document.getElementById('modal-overlay').classList.remove('open');
+  }
+
+  async function submitOrder(e){
+    e.preventDefault();
+    const btn = document.getElementById('order-submit-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>';
+
+    const order = {
+      action: 'addOrder',
+      id: 'o_' + Date.now(),
+      name: document.getElementById('f-name').value,
+      phone: document.getElementById('f-phone').value,
+      location: document.getElementById('f-location').value,
+      product: currentProduct.name,
+      price: currentProduct.price,
+      createdAt: new Date().toISOString(),
+    };
+    try{
+      await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(order)
+      });
+    }catch(err){
+      console.error('Order save failed', err);
+    }
+    btn.disabled = false;
+    btn.textContent = 'Захиалга өгөх';
+    document.getElementById('modal-form-state').style.display = 'none';
+    document.getElementById('modal-confirm-state').style.display = 'block';
+  }
+
+  loadProducts();
+</script>
+</body>
+</html>
